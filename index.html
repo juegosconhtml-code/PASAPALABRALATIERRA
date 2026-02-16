@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>El Rosco - Exploradores de la Tierra</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: radial-gradient(circle, #2b4c7e 0%, #0d1b2a 100%);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+            margin-bottom: 10px;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            text-align: center;
+        }
+
+        /* --- EL ROSCO (RESPONSIVE) --- */
+        .rosco-container {
+            position: relative;
+            width: 95vw;
+            height: 95vw;
+            max-width: 420px;
+            max-height: 420px;
+            margin: 0 auto 15px auto;
+        }
+
+        .letter-circle {
+            position: absolute;
+            width: clamp(28px, 8vw, 36px);
+            height: clamp(28px, 8vw, 36px);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #0056b3, #004494);
+            border: 2px solid #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: clamp(12px, 4vw, 16px);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            left: 50%;
+            top: 50%;
+        }
+
+        .letter-circle.active {
+            background: #ffc107;
+            color: #000;
+            z-index: 10;
+            box-shadow: 0 0 15px #ffc107;
+            transform: translate(-50%, -50%) scale(1.3) !important;
+        }
+
+        .letter-circle.correct { background: #28a745; box-shadow: 0 0 10px #28a745; }
+        .letter-circle.incorrect { background: #dc3545; box-shadow: 0 0 10px #dc3545; }
+
+        #start-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(0, 86, 179, 0.6) 0%, rgba(0, 51, 102, 0.6) 100%);
+            backdrop-filter: blur(2px);
+            color: white;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            font-size: clamp(1rem, 5vw, 1.2rem);
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 250;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .feedback-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 250px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #dc3545;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .feedback-title { color: #dc3545; font-weight: bold; margin-bottom: 10px; font-size: 1.2rem; text-transform: uppercase; }
+        .feedback-answer { color: white; font-size: 1rem; margin-bottom: 15px; }
+        .feedback-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .jackpot-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 200;
+            display: none;
+            animation: pulse 1s infinite;
+            width: 95%;
+            pointer-events: none;
+        }
+
+        .jackpot-text {
+            font-size: clamp(1.5rem, 8vw, 3rem);
+            color: #ffc107;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px black;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .jackpot-amount {
+            font-size: clamp(3rem, 15vw, 7rem);
+            line-height: 1;
+            color: #28a745;
+            font-weight: 900;
+            text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 0 0 30px rgba(40, 167, 69, 1);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            z-index: 999;
+            top: -10px;
+        }
+
+        .game-area {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 40;
+            position: relative;
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .definition-box {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-bottom: 15px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .starts-with { color: #ffc107; font-weight: bold; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 5px; }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px; 
+            border-radius: 20px;
+            border: none;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .controls { 
+            margin-top: 5px; 
+            display: flex; 
+            justify-content: center; 
+            gap: 10px; 
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #btn-check { background-color: #28a745; color: white; }
+        #btn-pasapalabra { background-color: #ffc107; color: black; }
+
+        @media (max-height: 600px) {
+            h1 { display: none; }
+            .rosco-container { margin-bottom: 5px; }
+            .game-area { padding: 10px; }
+            .definition-box { min-height: 60px; margin-bottom: 5px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Exploramos la Tierra</h1>
+
+    <div class="rosco-container" id="rosco">
+        <button id="start-btn" onclick="startGame()">EMPEZAR JUEGO</button>
+
+        <div class="feedback-modal" id="feedback-modal">
+            <div class="feedback-title">¡Incorrecto!</div>
+            <div class="feedback-answer" id="feedback-text">Era: ...</div>
+            <button class="feedback-btn" onclick="closeFeedback()">CONTINUAR</button>
+        </div>
+        
+        <div class="jackpot-display" id="jackpot">
+            <div class="jackpot-text">¡¡¡HAS GANADO EL BOTE!!!</div>
+            <div class="jackpot-amount">2.489.000 €</div>
+        </div>
+    </div>
+
+    <div class="game-area">
+        <div class="definition-box" id="definition-display">
+            <div id="question-text">Pulsa "EMPEZAR JUEGO" en el centro del rosco</div>
+        </div>
+        
+        <input type="text" id="answer-input" placeholder="Respuesta..." autocomplete="off" disabled>
+        
+        <div class="controls">
+            <button id="btn-pasapalabra" onclick="pasapalabra()" disabled>Pasapalabra</button>
+            <button id="btn-check" onclick="checkAnswer()" disabled>Enviar</button>
+        </div>
+        
+        <div style="margin-top: 10px;">Aciertos: <span id="score">0</span></div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS AMPLIADA ---
+        const database = [
+            { letter: "A", options: [{ letter: "A", answer: ["ATMOSFERA", "LA ATMOSFERA"], starts: true, question: "Capa de gases que envuelve la Tierra como una manta protectora." }, { letter: "A", answer: ["ATMOSFERA", "LA ATMOSFERA"], starts: true, question: "Capa de aire gracias a la cual respiramos y nos protegemos del Sol." }] },
+            { letter: "B", options: [{ letter: "B", answer: ["NUBE", "NUBES"], starts: false, question: "Masa blanca formada por gotitas de agua condensada." }, { letter: "B", answer: ["BRUMA"], starts: true, question: "Niebla poco espesa que se mantiene sobre el mar o los ríos." }] },
+            { letter: "C", options: [{ letter: "C", answer: ["CLIMA"], starts: true, question: "Lo que suele pasar atmosféricamente en un lugar durante muchísimos años." }, { letter: "C", answer: ["CLIMA"], starts: true, question: "Promedio del tiempo atmosférico después de observarlo mucho tiempo." }] },
+            { letter: "D", options: [{ letter: "D", answer: ["DULCE", "AGUA DULCE"], starts: true, question: "Tipo de agua que encontramos en glaciares y ríos, y que es solo el 3% del total." }, { letter: "D", answer: ["DULCE"], starts: true, question: "Contrario de salada. Es el agua que solemos beber." }] },
+            { letter: "E", options: [{ letter: "E", answer: ["ECUADOR"], starts: true, question: "Línea imaginaria que rodea la Tierra y la divide en dos hemisferios." }, { letter: "E", answer: ["ESTRATOSFERA"], starts: true, question: "Capa alta de la atmósfera donde vive la 'capa de ozono'." }, { letter: "E", answer: ["EVAPORACION"], starts: true, question: "Cuando el agua se calienta y se convierte en vapor invisible." }] },
+            { letter: "F", options: [{ letter: "F", answer: ["FRIA", "ZONA FRIA"], starts: true, question: "Una de las tres zonas climáticas, situada en los polos." }, { letter: "F", answer: ["FRESCO"], starts: true, question: "Sensación de temperatura moderadamente fría que se siente en zonas templadas." }] },
+            { letter: "G", options: [{ letter: "G", answer: ["GLOBO", "GLOBO TERRAQUEO"], starts: true, question: "Representación de la Tierra redonda como un balón." }, { letter: "G", answer: ["GRANIZO"], starts: true, question: "Precipitación en forma de pequeñas bolas de hielo." }] },
+            { letter: "H", options: [{ letter: "H", answer: ["HIDROSFERA"], starts: true, question: "Nombre de toda el agua que hay en la Tierra (hielo, líquida o vapor)." }, { letter: "H", answer: ["HEMISFERIOS", "HEMISFERIO"], starts: true, question: "Las dos mitades (Norte y Sur) en las que el Ecuador divide la Tierra." }] },
+            { letter: "I", options: [{ letter: "I", answer: ["ISLA", "ISLAS"], starts: true, question: "Trozo de tierra que tiene agua por todos sus lados." }, { letter: "I", answer: ["INVIERNO"], starts: true, question: "Estación del año donde suele hacer más frío en las zonas templadas." }] },
+            { letter: "J", options: [{ letter: "J", answer: ["VIAJE"], starts: false, question: "Palabra usada para describir el ciclo infinito del agua por la Tierra." }, { letter: "J", answer: ["PAISAJE"], starts: false, question: "Extensión de terreno que se ve desde un lugar, como la costa o la montaña." }] },
+            { letter: "K", options: [{ letter: "K", answer: ["KILOMETROS", "KILOMETRO", "KM"], starts: false, question: "Unidad de distancia larga que representamos en pequeño en los mapas." }] },
+            { letter: "L", options: [{ letter: "L", answer: ["LLUVIA", "LLUVIAS"], starts: true, question: "Forma de precipitación líquida que cae de las nubes." }, { letter: "L", answer: ["LIQUIDO", "LIQUIDA"], starts: true, question: "Estado del agua en los mares y ríos." }] },
+            { letter: "M", options: [{ letter: "M", answer: ["MAPA", "MAPAS"], starts: true, question: "Dibujo de un sitio muy grande visto desde muy arriba." }, { letter: "M", answer: ["MESETA", "MESETAS"], starts: true, question: "Montaña que en vez de acabar en pico, es llana por arriba como una mesa." }] },
+            { letter: "N", options: [{ letter: "N", answer: ["NORTE"], starts: true, question: "Punto cardinal al que mira tu cara si pones tu brazo derecho hacia el Sol al amanecer." }, { letter: "N", answer: ["NIEVE"], starts: true, question: "Forma de precipitación sólida y blanca." }] },
+            { letter: "Ñ", options: [{ letter: "Ñ", answer: ["MONTAÑA", "MONTAÑAS"], starts: false, question: "Gran elevación de terreno." }, { letter: "Ñ", answer: ["CAÑON"], starts: false, question: "Paso estrecho entre montañas formado por el paso de un río." }] },
+            { letter: "O", options: [{ letter: "O", answer: ["OESTE"], starts: true, question: "Punto cardinal que marcará tu mano izquierda si señalas al Sol con la derecha al amanecer." }, { letter: "O", answer: ["OZONO"], starts: true, question: "Gas en la estratosfera que nos protege de los rayos malos del Sol." }] },
+            { letter: "P", options: [{ letter: "P", answer: ["PLANO", "PLANOS"], starts: true, question: "Dibujo muy detallado de un sitio pequeño, como tu habitación." }, { letter: "P", answer: ["PENINSULA"], starts: true, question: "Tierra rodeada de agua menos por un 'caminito' que la une al continente." }, { letter: "P", answer: ["PRECIPITACION"], starts: true, question: "Cuando el agua cae de las nubes (lluvia, nieve o granizo)." }] },
+            { letter: "Q", options: [{ letter: "Q", answer: ["LIQUIDA", "LIQUIDO"], starts: false, question: "Estado en el que se encuentra el agua en los ríos y mares." }, { letter: "Q", answer: ["SEQUIA"], starts: false, question: "Largo periodo de tiempo sin lluvias que provoca falta de agua." }] },
+            { letter: "R", options: [{ letter: "R", answer: ["ROSA", "ROSA DE LOS VIENTOS"], starts: true, question: "Dibujo en los mapas que nos indica dónde están los puntos cardinales: ___ de los Vientos." }, { letter: "R", answer: ["RIO", "RIOS"], starts: true, question: "Corriente de agua dulce que suele pasar por un valle." }] },
+            { letter: "S", options: [{ letter: "S", answer: ["SOL", "EL SOL"], starts: true, question: "Estrella cuyos rayos calientan la Tierra y evaporan el agua." }, { letter: "S", answer: ["SUR"], starts: true, question: "Punto cardinal opuesto al Norte." }] },
+            { letter: "T", options: [{ letter: "T", answer: ["TIEMPO", "TIEMPO ATMOSFERICO"], starts: true, question: "Lo que pasa hoy mismo atmosféricamente (si llueve o hace sol ahora)." }, { letter: "T", answer: ["TROPOSFERA"], starts: true, question: "Capa de aire que tocamos, donde volamos y ocurren las tormentas." }, { letter: "T", answer: ["TEMPLADA", "ZONA TEMPLADA"], starts: true, question: "Zona climática donde las temperaturas no son ni muy frías ni muy cálidas." }] },
+            { letter: "U", options: [{ letter: "U", answer: ["PLUVIOMETRO"], starts: false, question: "Aparato que sirve para ver cuánta lluvia ha caído." }, { letter: "U", answer: ["DULCE"], starts: false, question: "Tipo de agua de los ríos (contiene la letra)." }] },
+            { letter: "V", options: [{ letter: "V", answer: ["VALLE", "VALLES"], starts: true, question: "Terreno llano que hay entre dos montañas, por donde suele pasar un río." }, { letter: "V", answer: ["VAPOR"], starts: true, question: "Estado del agua cuando se evapora y es invisible." }] },
+            { letter: "W", options: [{ letter: "W", answer: ["WEST"], starts: true, question: "Punto cardinal Oeste en inglés (letra en la brújula)." }] },
+            { letter: "X", options: [{ letter: "X", answer: ["EXACTO"], starts: false, question: "Se dice que el globo terráqueo es redondo y ___." }] },
+            { letter: "Y", options: [{ letter: "Y", answer: ["RAYOS", "RAYOS DE SOL"], starts: false, question: "Emisiones del Sol de las que nos protege la atmósfera." }, { letter: "Y", answer: ["YACIMIENTO"], starts: true, question: "Lugar donde se encuentran rocas o minerales de forma natural." }] },
+            { letter: "Z", options: [{ letter: "Z", answer: ["ZONA", "ZONAS", "ZONA CLIMATICA"], starts: true, question: "Cada una de las áreas climáticas: Cálida, Templada y Fría." }, { letter: "Z", answer: ["AZUL"], starts: false, question: "Color con el que se representa el agua en los globos terráqueos." }] }
+        ];
+
+        let questions = []; 
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let speechTimeout; 
+        let shouldSpeakNext = false;
+        
+        const roscoElement = document.getElementById('rosco');
+        const questionText = document.getElementById('question-text');
+        const inputField = document.getElementById('answer-input');
+        const scoreDisplay = document.getElementById('score');
+        const btnCheck = document.getElementById('btn-check');
+        const btnPasa = document.getElementById('btn-pasapalabra');
+        const btnStart = document.getElementById('start-btn');
+        const feedbackModal = document.getElementById('feedback-modal');
+        const feedbackText = document.getElementById('feedback-text');
+        const jackpotDisplay = document.getElementById('jackpot');
+
+        function createRosco() {
+            const oldLetters = document.querySelectorAll('.letter-circle');
+            oldLetters.forEach(el => el.remove());
+            const containerWidth = roscoElement.offsetWidth;
+            const radius = (containerWidth / 2) - 20; 
+            const total = database.length;
+            const angleStep = (2 * Math.PI) / total;
+            database.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.classList.add('letter-circle');
+                div.innerText = item.letter;
+                div.id = `letter-${index}`;
+                if (questions.length > 0) {
+                   if (questions[index].status === 'correct') div.classList.add('correct');
+                   if (questions[index].status === 'incorrect') div.classList.add('incorrect');
+                   if (index === currentQuestionIndex) div.classList.add('active');
+                }
+                const angle = index * angleStep - (Math.PI / 2);
+                const x = Math.round(radius * Math.cos(angle));
+                const y = Math.round(radius * Math.sin(angle));
+                div.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+                roscoElement.appendChild(div);
+            });
+        }
+
+        window.addEventListener('resize', createRosco);
+
+        function generateGameQuestions() {
+            questions = database.map(entry => {
+                const randomIndex = Math.floor(Math.random() * entry.options.length);
+                return { ...entry.options[randomIndex], status: 'pending' };
+            });
+        }
+
+        function stopSpeaking() { shouldSpeakNext = false; clearTimeout(speechTimeout); window.speechSynthesis.cancel(); }
+
+        function speakQuestion(prefix, question) {
+            stopSpeaking(); 
+            shouldSpeakNext = true; 
+            const cleanQuestion = question.replace(/_+/g, '').trim();
+            const u1 = new SpeechSynthesisUtterance(prefix);
+            u1.lang = "es-ES";
+            u1.rate = 1.1;
+            u1.onend = function() {
+                if (shouldSpeakNext) {
+                    speechTimeout = setTimeout(() => {
+                        if (shouldSpeakNext) { 
+                            const u2 = new SpeechSynthesisUtterance(cleanQuestion);
+                            u2.lang = "es-ES";
+                            u2.rate = 1.1;
+                            window.speechSynthesis.speak(u2);
+                        }
+                    }, 200); 
+                }
+            };
+            window.speechSynthesis.speak(u1);
+        }
+
+        function throwConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#ffffff'];
+            const interval = setInterval(() => {
+                for(let i=0; i<5; i++) { 
+                    const confetto = document.createElement('div');
+                    confetto.classList.add('confetti');
+                    confetto.style.left = Math.random() * 100 + 'vw';
+                    confetto.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    const animation = confetto.animate([{ transform: `translateY(0) rotate(0deg)`, opacity: 1 }, { transform: `translateY(100vh) rotate(${Math.random()*720}deg)`, opacity: 0 }], { duration: Math.random() * 2000 + 3000, easing: 'linear' });
+                    document.body.appendChild(confetto);
+                    animation.onfinish = () => confetto.remove();
+                }
+            }, 100);
+            setTimeout(() => { clearInterval(interval); }, 10000);
+        }
+
+        function startGame() {
+            generateGameQuestions();
+            btnStart.style.display = 'none';
+            inputField.style.display = 'inline-block';
+            btnCheck.style.display = 'inline-block';
+            btnPasa.style.display = 'inline-block';
+            inputField.disabled = false;
+            btnCheck.disabled = false;
+            btnPasa.disabled = false;
+            currentQuestionIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            scoreDisplay.innerText = "0";
+            createRosco();
+            feedbackModal.style.display = 'none';
+            jackpotDisplay.style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (totalAnswered >= questions.length) { endGame(); return; }
+            document.querySelectorAll('.letter-circle').forEach(el => el.classList.remove('active'));
+            const currentLetterBtn = document.getElementById(`letter-${currentQuestionIndex}`);
+            currentLetterBtn.classList.add('active');
+            const currentQ = questions[currentQuestionIndex];
+            const prefixHTML = currentQ.starts ? `Empieza por ${currentQ.letter}:` : `Contiene la ${currentQ.letter}:`;
+            
+            let letterForSpeech = currentQ.letter;
+            if (letterForSpeech === 'L') letterForSpeech = 'ele';
+            if (letterForSpeech === 'X') letterForSpeech = 'equis';
+            if (letterForSpeech === 'Y') letterForSpeech = 'i griega';
+            
+            const prefixSpeech = currentQ.starts ? `Empieza por ${letterForSpeech}` : `Contiene la ${letterForSpeech}`;
+            
+            questionText.style.opacity = 0;
+            setTimeout(() => {
+                questionText.innerHTML = `<span class="starts-with">${prefixHTML}</span> ${currentQ.question}`;
+                questionText.style.opacity = 1;
+                speakQuestion(prefixSpeech, currentQ.question);
+            }, 200);
+            inputField.value = '';
+            inputField.focus();
+        }
+
+        function checkAnswer() {
+            stopSpeaking(); 
+            const userAnswer = inputField.value.trim().toUpperCase();
+            const currentQ = questions[currentQuestionIndex];
+            const letterElement = document.getElementById(`letter-${currentQuestionIndex}`);
+            const cleanUser = userAnswer.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const isCorrect = currentQ.answer.some(possibleAnswer => {
+                const cleanPossible = possibleAnswer.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                return cleanUser === cleanPossible;
+            });
+            if (isCorrect) {
+                letterElement.classList.add('correct');
+                currentQ.status = 'correct';
+                score++;
+                scoreDisplay.innerText = score;
+                totalAnswered++;
+                letterElement.classList.remove('active');
+                findNextPendingQuestion();
+            } else {
+                letterElement.classList.add('incorrect');
+                currentQ.status = 'incorrect';
+                totalAnswered++; 
+                feedbackText.innerText = "Era: " + currentQ.answer[0];
+                feedbackModal.style.display = 'block';
+                inputField.disabled = true;
+                btnCheck.disabled = true;
+                btnPasa.disabled = true;
+            }
+        }
+
+        function closeFeedback() {
+            feedbackModal.style.display = 'none';
+            inputField.disabled = false;
+            btnCheck.disabled = false;
+            btnPasa.disabled = false;
+            document.getElementById(`letter-${currentQuestionIndex}`).classList.remove('active');
+            findNextPendingQuestion();
+        }
+
+        function pasapalabra() {
+            stopSpeaking(); 
+            document.getElementById(`letter-${currentQuestionIndex}`).classList.remove('active');
+            findNextPendingQuestion();
+        }
+
+        function findNextPendingQuestion() {
+            if (totalAnswered >= questions.length) { endGame(); return; }
+            let nextIndex = currentQuestionIndex + 1;
+            while (true) {
+                if (nextIndex >= questions.length) nextIndex = 0;
+                if (questions[nextIndex].status === 'pending') {
+                    currentQuestionIndex = nextIndex;
+                    loadQuestion();
+                    return; 
+                }
+                nextIndex++;
+            }
+        }
+
+        function endGame() {
+            stopSpeaking();
+            if (score === questions.length) {
+                questionText.innerHTML = "";
+                jackpotDisplay.style.display = 'block';
+                throwConfetti();
+            } else {
+                questionText.innerHTML = `<strong>¡JUEGO TERMINADO!</strong><br>Puntuación final: ${score}/${questions.length}`;
+            }
+            inputField.style.display = 'none';
+            btnCheck.style.display = 'none';
+            btnPasa.style.display = 'none';
+            document.querySelectorAll('.letter-circle').forEach(el => el.classList.remove('active'));
+            btnStart.style.display = 'inline-block';
+            btnStart.innerText = "JUGAR DE NUEVO";
+        }
+
+        inputField.addEventListener("keypress", (e) => { if (e.key === "Enter" && !inputField.disabled) checkAnswer(); });
+        createRosco();
+    </script>
+</body>
+</html>
