@@ -263,35 +263,35 @@
     </div>
 
     <script>
-        // --- BASE DE DATOS AMPLIADA ---
+        // --- BASE DE DATOS ---
         const database = [
             { letter: "A", options: [{ letter: "A", answer: ["ATMOSFERA", "LA ATMOSFERA"], starts: true, question: "Capa de gases que envuelve la Tierra como una manta protectora." }, { letter: "A", answer: ["ATMOSFERA", "LA ATMOSFERA"], starts: true, question: "Capa de aire gracias a la cual respiramos y nos protegemos del Sol." }] },
-            { letter: "B", options: [{ letter: "B", answer: ["NUBE", "NUBES"], starts: false, question: "Masa blanca formada por gotitas de agua condensada." }, { letter: "B", answer: ["BRUMA"], starts: true, question: "Niebla poco espesa que se mantiene sobre el mar o los ríos." }] },
+            { letter: "B", options: [{ letter: "B", answer: ["NUBE", "NUBES"], starts: false, question: "Masa blanca formada por gotitas de agua condensada." }, { letter: "B", answer: ["NUBE", "NUBES"], starts: false, question: "Cuando el vapor de agua se enfría, forma una..." }] },
             { letter: "C", options: [{ letter: "C", answer: ["CLIMA"], starts: true, question: "Lo que suele pasar atmosféricamente en un lugar durante muchísimos años." }, { letter: "C", answer: ["CLIMA"], starts: true, question: "Promedio del tiempo atmosférico después de observarlo mucho tiempo." }] },
             { letter: "D", options: [{ letter: "D", answer: ["DULCE", "AGUA DULCE"], starts: true, question: "Tipo de agua que encontramos en glaciares y ríos, y que es solo el 3% del total." }, { letter: "D", answer: ["DULCE"], starts: true, question: "Contrario de salada. Es el agua que solemos beber." }] },
             { letter: "E", options: [{ letter: "E", answer: ["ECUADOR"], starts: true, question: "Línea imaginaria que rodea la Tierra y la divide en dos hemisferios." }, { letter: "E", answer: ["ESTRATOSFERA"], starts: true, question: "Capa alta de la atmósfera donde vive la 'capa de ozono'." }, { letter: "E", answer: ["EVAPORACION"], starts: true, question: "Cuando el agua se calienta y se convierte en vapor invisible." }] },
-            { letter: "F", options: [{ letter: "F", answer: ["FRIA", "ZONA FRIA"], starts: true, question: "Una de las tres zonas climáticas, situada en los polos." }, { letter: "F", answer: ["FRESCO"], starts: true, question: "Sensación de temperatura moderadamente fría que se siente en zonas templadas." }] },
-            { letter: "G", options: [{ letter: "G", answer: ["GLOBO", "GLOBO TERRAQUEO"], starts: true, question: "Representación de la Tierra redonda como un balón." }, { letter: "G", answer: ["GRANIZO"], starts: true, question: "Precipitación en forma de pequeñas bolas de hielo." }] },
+            { letter: "F", options: [{ letter: "F", answer: ["FRIA", "ZONA FRIA"], starts: true, question: "Una de las tres zonas climáticas, situada en los polos." }] },
+            { letter: "G", options: [{ letter: "G", answer: ["GLOBO", "GLOBO TERRAQUEO"], starts: true, question: "Representación de la Tierra redonda como un balón." }, { letter: "G", answer: ["GLOBO", "GLOBO TERRAQUEO"], starts: true, question: "Forma más exacta de representar la Tierra, pero difícil de llevar en la mochila." }] },
             { letter: "H", options: [{ letter: "H", answer: ["HIDROSFERA"], starts: true, question: "Nombre de toda el agua que hay en la Tierra (hielo, líquida o vapor)." }, { letter: "H", answer: ["HEMISFERIOS", "HEMISFERIO"], starts: true, question: "Las dos mitades (Norte y Sur) en las que el Ecuador divide la Tierra." }] },
-            { letter: "I", options: [{ letter: "I", answer: ["ISLA", "ISLAS"], starts: true, question: "Trozo de tierra que tiene agua por todos sus lados." }, { letter: "I", answer: ["INVIERNO"], starts: true, question: "Estación del año donde suele hacer más frío en las zonas templadas." }] },
-            { letter: "J", options: [{ letter: "J", answer: ["VIAJE"], starts: false, question: "Palabra usada para describir el ciclo infinito del agua por la Tierra." }, { letter: "J", answer: ["PAISAJE"], starts: false, question: "Extensión de terreno que se ve desde un lugar, como la costa o la montaña." }] },
+            { letter: "I", options: [{ letter: "I", answer: ["ISLA", "ISLAS"], starts: true, question: "Trozo de tierra que tiene agua por todos sus lados." }] },
+            { letter: "J", options: [{ letter: "J", answer: ["VIAJE"], starts: false, question: "Palabra usada para describir el ciclo infinito del agua por la Tierra." }] },
             { letter: "K", options: [{ letter: "K", answer: ["KILOMETROS", "KILOMETRO", "KM"], starts: false, question: "Unidad de distancia larga que representamos en pequeño en los mapas." }] },
             { letter: "L", options: [{ letter: "L", answer: ["LLUVIA", "LLUVIAS"], starts: true, question: "Forma de precipitación líquida que cae de las nubes." }, { letter: "L", answer: ["LIQUIDO", "LIQUIDA"], starts: true, question: "Estado del agua en los mares y ríos." }] },
-            { letter: "M", options: [{ letter: "M", answer: ["MAPA", "MAPAS"], starts: true, question: "Dibujo de un sitio muy grande visto desde muy arriba." }, { letter: "M", answer: ["MESETA", "MESETAS"], starts: true, question: "Montaña que en vez de acabar en pico, es llana por arriba como una mesa." }] },
+            { letter: "M", options: [{ letter: "M", answer: ["MAPA", "MAPAS"], starts: true, question: "Dibujo de un sitio muy grande visto desde muy arriba." }, { letter: "M", answer: ["MESETA", "MESETAS"], starts: true, question: "Montaña que en vez de acabar en pico, es llana por arriba como una mesa." }, { letter: "M", answer: ["MAPAMUNDI"], starts: true, question: "Dibujo plano que nos deja ver todo el mundo a la vez." }] },
             { letter: "N", options: [{ letter: "N", answer: ["NORTE"], starts: true, question: "Punto cardinal al que mira tu cara si pones tu brazo derecho hacia el Sol al amanecer." }, { letter: "N", answer: ["NIEVE"], starts: true, question: "Forma de precipitación sólida y blanca." }] },
-            { letter: "Ñ", options: [{ letter: "Ñ", answer: ["MONTAÑA", "MONTAÑAS"], starts: false, question: "Gran elevación de terreno." }, { letter: "Ñ", answer: ["CAÑON"], starts: false, question: "Paso estrecho entre montañas formado por el paso de un río." }] },
+            { letter: "Ñ", options: [{ letter: "Ñ", answer: ["MONTAÑA", "MONTAÑAS"], starts: false, question: "Gran elevación de terreno." }] },
             { letter: "O", options: [{ letter: "O", answer: ["OESTE"], starts: true, question: "Punto cardinal que marcará tu mano izquierda si señalas al Sol con la derecha al amanecer." }, { letter: "O", answer: ["OZONO"], starts: true, question: "Gas en la estratosfera que nos protege de los rayos malos del Sol." }] },
             { letter: "P", options: [{ letter: "P", answer: ["PLANO", "PLANOS"], starts: true, question: "Dibujo muy detallado de un sitio pequeño, como tu habitación." }, { letter: "P", answer: ["PENINSULA"], starts: true, question: "Tierra rodeada de agua menos por un 'caminito' que la une al continente." }, { letter: "P", answer: ["PRECIPITACION"], starts: true, question: "Cuando el agua cae de las nubes (lluvia, nieve o granizo)." }] },
-            { letter: "Q", options: [{ letter: "Q", answer: ["LIQUIDA", "LIQUIDO"], starts: false, question: "Estado en el que se encuentra el agua en los ríos y mares." }, { letter: "Q", answer: ["SEQUIA"], starts: false, question: "Largo periodo de tiempo sin lluvias que provoca falta de agua." }] },
+            { letter: "Q", options: [{ letter: "Q", answer: ["LIQUIDA", "LIQUIDO"], starts: false, question: "Estado en el que se encuentra el agua en los ríos y mares." }] },
             { letter: "R", options: [{ letter: "R", answer: ["ROSA", "ROSA DE LOS VIENTOS"], starts: true, question: "Dibujo en los mapas que nos indica dónde están los puntos cardinales: ___ de los Vientos." }, { letter: "R", answer: ["RIO", "RIOS"], starts: true, question: "Corriente de agua dulce que suele pasar por un valle." }] },
             { letter: "S", options: [{ letter: "S", answer: ["SOL", "EL SOL"], starts: true, question: "Estrella cuyos rayos calientan la Tierra y evaporan el agua." }, { letter: "S", answer: ["SUR"], starts: true, question: "Punto cardinal opuesto al Norte." }] },
-            { letter: "T", options: [{ letter: "T", answer: ["TIEMPO", "TIEMPO ATMOSFERICO"], starts: true, question: "Lo que pasa hoy mismo atmosféricamente (si llueve o hace sol ahora)." }, { letter: "T", answer: ["TROPOSFERA"], starts: true, question: "Capa de aire que tocamos, donde volamos y ocurren las tormentas." }, { letter: "T", answer: ["TEMPLADA", "ZONA TEMPLADA"], starts: true, question: "Zona climática donde las temperaturas no son ni muy frías ni muy cálidas." }] },
-            { letter: "U", options: [{ letter: "U", answer: ["PLUVIOMETRO"], starts: false, question: "Aparato que sirve para ver cuánta lluvia ha caído." }, { letter: "U", answer: ["DULCE"], starts: false, question: "Tipo de agua de los ríos (contiene la letra)." }] },
+            { letter: "T", options: [{ letter: "T", answer: ["TIEMPO", "TIEMPO ATMOSFERICO"], starts: true, question: "Lo que pasa hoy mismo atmosféricamente (si llueve o hace sol ahora)." }, { letter: "T", answer: ["TROPOSFERA"], starts: true, question: "Capa de aire que tocamos, donde volamos y ocurren las tormentas." }] },
+            { letter: "U", options: [{ letter: "U", answer: ["PLUVIOMETRO"], starts: false, question: "Aparato que sirve para ver cuánta lluvia ha caído." }] },
             { letter: "V", options: [{ letter: "V", answer: ["VALLE", "VALLES"], starts: true, question: "Terreno llano que hay entre dos montañas, por donde suele pasar un río." }, { letter: "V", answer: ["VAPOR"], starts: true, question: "Estado del agua cuando se evapora y es invisible." }] },
             { letter: "W", options: [{ letter: "W", answer: ["WEST"], starts: true, question: "Punto cardinal Oeste en inglés (letra en la brújula)." }] },
             { letter: "X", options: [{ letter: "X", answer: ["EXACTO"], starts: false, question: "Se dice que el globo terráqueo es redondo y ___." }] },
-            { letter: "Y", options: [{ letter: "Y", answer: ["RAYOS", "RAYOS DE SOL"], starts: false, question: "Emisiones del Sol de las que nos protege la atmósfera." }, { letter: "Y", answer: ["YACIMIENTO"], starts: true, question: "Lugar donde se encuentran rocas o minerales de forma natural." }] },
-            { letter: "Z", options: [{ letter: "Z", answer: ["ZONA", "ZONAS", "ZONA CLIMATICA"], starts: true, question: "Cada una de las áreas climáticas: Cálida, Templada y Fría." }, { letter: "Z", answer: ["AZUL"], starts: false, question: "Color con el que se representa el agua en los globos terráqueos." }] }
+            { letter: "Y", options: [{ letter: "Y", answer: ["RAYOS", "RAYOS DE SOL"], starts: false, question: "Emisiones del Sol de las que nos protege la atmósfera." }] },
+            { letter: "Z", options: [{ letter: "Z", answer: ["ZONA", "ZONAS", "ZONA CLIMATICA"], starts: true, question: "Cada una de las áreas climáticas: Cálida, Templada y Fría." }] }
         ];
 
         let questions = []; 
@@ -348,10 +348,14 @@
 
         function stopSpeaking() { shouldSpeakNext = false; clearTimeout(speechTimeout); window.speechSynthesis.cancel(); }
 
+        // --- LÓGICA DE VOZ (CORRECCIÓN GUIONES BAJOS) ---
         function speakQuestion(prefix, question) {
             stopSpeaking(); 
             shouldSpeakNext = true; 
+
+            // Quitamos los guiones bajos para que no los lea como "barra baja"
             const cleanQuestion = question.replace(/_+/g, '').trim();
+
             const u1 = new SpeechSynthesisUtterance(prefix);
             u1.lang = "es-ES";
             u1.rate = 1.1;
@@ -414,10 +418,8 @@
             const prefixHTML = currentQ.starts ? `Empieza por ${currentQ.letter}:` : `Contiene la ${currentQ.letter}:`;
             
             let letterForSpeech = currentQ.letter;
-            if (letterForSpeech === 'L') letterForSpeech = 'ele';
             if (letterForSpeech === 'X') letterForSpeech = 'equis';
             if (letterForSpeech === 'Y') letterForSpeech = 'i griega';
-            
             const prefixSpeech = currentQ.starts ? `Empieza por ${letterForSpeech}` : `Contiene la ${letterForSpeech}`;
             
             questionText.style.opacity = 0;
